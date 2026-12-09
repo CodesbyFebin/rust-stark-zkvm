@@ -13,7 +13,7 @@ use crossterm::{
     terminal::{Clear, ClearType},
 };
 use winter_utils::Deserializable;
-use zkvm_isa::{execute as execute_program, Program};
+use zkvm_isa::{execute as execute_program, FieldElement, Program};
 use zkvm_stark::{
     proof_security_bits, prove_program, public_inputs_for_program,
     verify_program, Proof, MIN_CONJECTURED_SECURITY_BITS,
