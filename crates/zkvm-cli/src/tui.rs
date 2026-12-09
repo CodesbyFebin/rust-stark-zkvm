@@ -66,26 +66,27 @@ fn boot_banner(out: &mut io::Stdout) -> io::Result<()> {
 }
 
 fn post(out: &mut io::Stdout) -> io::Result<()> {
-    execute!(out, SetForegroundColor(Color::Yellow), Print("  POST / RUNTIME PROFILE\n"), ResetColor)?;
+    execute!(out, SetForegroundColor(Color::Yellow), Print("  POST / BUILD PROFILE\n"), ResetColor)?;
 
     let checks = [
-        ("CLI runtime", "initialized"),
-        ("Winterfell", "0.13.1 backend linked"),
-        ("Field", "128-bit f128 prime field"),
-        ("AIR", "18 trace columns / 5 transition constraints"),
-        ("FRI", "32 queries / 8x blowup factor"),
-        ("Verifier policy", "minimum 95-bit conjectured security"),
-        ("Register bank", "4 registers / no dynamic RAM"),
-        ("Attestation", "trusted off-chain bridge; not an EVM STARK verifier"),
+        ("OK", "CLI runtime", "initialized"),
+        ("CFG", "Winterfell", "0.13.1 backend linked"),
+        ("CFG", "Field", "128-bit f128 prime field"),
+        ("CFG", "AIR", "18 trace columns / 5 transition constraints"),
+        ("CFG", "FRI", "32 queries / 8x blowup factor"),
+        ("CFG", "Verifier policy", "minimum 95-bit conjectured security"),
+        ("CFG", "Register bank", "4 registers / no dynamic RAM"),
+        ("INFO", "Attestation", "trusted off-chain bridge; not an EVM STARK verifier"),
     ];
 
-    for (label, detail) in checks {
+    for (level, label, detail) in checks {
         sleep_ms(55);
+        let color = if level == "OK" { Color::Green } else if level == "INFO" { Color::Yellow } else { Color::Cyan };
         execute!(
             out,
             Print("  "),
-            SetForegroundColor(Color::Green),
-            Print("[OK] "),
+            SetForegroundColor(color),
+            Print(format!("[{level}] ")),
             ResetColor,
             SetForegroundColor(Color::White),
             Print(label),
