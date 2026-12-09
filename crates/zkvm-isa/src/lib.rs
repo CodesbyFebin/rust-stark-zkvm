@@ -150,10 +150,12 @@ impl Program {
     /// trace, which is a bigger change than adding control flow to a
     /// fixed-length one. `LOAD`/`STORE` take a register name `r0`..`r{N-1}`.
     pub fn parse(text: &str) -> Result<Program, String> {
+        // Strip inline comments before tokenization so comments are explicit
+        // syntax rather than accidentally accepted as ignored extra operands.
         let mut lines = text
             .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'));
+            .map(|line| line.split('#').next().unwrap_or("").trim())
+            .filter(|line| !line.is_empty());
 
         let first = lines.next().ok_or("empty program")?;
         let initial = parse_init_line(first)?;
@@ -171,6 +173,9 @@ impl Program {
             let arg_token = parts
                 .next()
                 .ok_or_else(|| format!("missing operand for {op}"))?;
+            if let Some(extra) = parts.next() {
+                return Err(format!("unexpected token after {op} operand: {extra}"));
+            }
             let index = instructions.len() as u64;
 
             let instruction = match op.to_ascii_uppercase().as_str() {
@@ -267,11 +272,15 @@ fn parse_init_line(line: &str) -> Result<u64, String> {
     if !op.eq_ignore_ascii_case("INIT") {
         return Err(format!("expected INIT as the first line, found {op}"));
     }
-    parts
+    let value = parts
         .next()
         .ok_or("missing operand for INIT")?
         .parse()
-        .map_err(|e| format!("bad operand for INIT: {e}"))
+        .map_err(|e| format!("bad operand for INIT: {e}"))?;
+    if let Some(extra) = parts.next() {
+        return Err(format!("unexpected token after INIT operand: {extra}"));
+    }
+    Ok(value)
 }
 
 /// One row of the execution trace, one per *static* instruction position
@@ -418,6 +427,22 @@ mod tests {
     #[test]
     fn rejects_unknown_opcode() {
         assert!(Program::parse("INIT 1\nFOO 2\n").is_err());
+    }
+
+    #[test]
+    fn rejects_trailing_instruction_tokens() {
+        assert!(Program::parse("INIT 1\\nADD 2 EXTRA\\n").is_err());
+    }
+
+    #[test]
+    fn rejects_trailing_init_tokens() {
+        assert!(Program::parse("INIT 1 EXTRA\\nADD 2\\n").is_err());
+    }
+
+    #[test]
+    fn accepts_inline_comments_without_ignoring_extra_operands() {
+        let program = Program::parse("INIT 1 # initial value\\nADD 2 # add two\\n").unwrap();
+        assert_eq!(execute(&program).result, BaseElement::from(3u64));
     }
 
     #[test]
