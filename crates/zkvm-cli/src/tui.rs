@@ -10,7 +10,7 @@ use crossterm::{
     cursor,
     execute,
     style::{Attribute, Color, Print, ResetColor, SetAttribute, SetForegroundColor},
-    terminal::{self, Clear, ClearType},
+    terminal::{Clear, ClearType},
 };
 use winter_utils::Deserializable;
 use zkvm_isa::{execute as execute_program, Program};
