@@ -15,7 +15,7 @@ use crossterm::{
 use winter_utils::Deserializable;
 use zkvm_isa::{execute as execute_program, Program};
 use zkvm_stark::{
-    default_options, proof_security_bits, prove_program, public_inputs_for_program,
+    proof_security_bits, prove_program, public_inputs_for_program,
     verify_program, Proof, MIN_CONJECTURED_SECURITY_BITS,
 };
 
