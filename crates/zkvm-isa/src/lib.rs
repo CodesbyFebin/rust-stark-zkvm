@@ -431,17 +431,17 @@ mod tests {
 
     #[test]
     fn rejects_trailing_instruction_tokens() {
-        assert!(Program::parse("INIT 1\\nADD 2 EXTRA\\n").is_err());
+        assert!(Program::parse("INIT 1\nADD 2 EXTRA\n").is_err());
     }
 
     #[test]
     fn rejects_trailing_init_tokens() {
-        assert!(Program::parse("INIT 1 EXTRA\\nADD 2\\n").is_err());
+        assert!(Program::parse("INIT 1 EXTRA\nADD 2\n").is_err());
     }
 
     #[test]
     fn accepts_inline_comments_without_ignoring_extra_operands() {
-        let program = Program::parse("INIT 1 # initial value\\nADD 2 # add two\\n").unwrap();
+        let program = Program::parse("INIT 1 # initial value\nADD 2 # add two\n").unwrap();
         assert_eq!(execute(&program).result, BaseElement::from(3u64));
     }
 
