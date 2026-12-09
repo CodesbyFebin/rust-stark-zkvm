@@ -52,6 +52,27 @@ cargo run --release -p zkvm-cli -- verify examples/fibonacci_like.zkasm out.proo
 
 The release-mode test requirement is documented in the AIR implementation: Winterfell's debug-only transition-degree self-check is stricter than the degree upper-bound rule used by the verifier for this data-dependent constraint. Do not interpret release-mode success as an audit or as a substitute for reviewing the constraint system.
 
+## AIRZK terminal interface
+
+Launch the interactive BIOS-style terminal:
+
+~~~bash
+cargo run --release -p zkvm-cli --bin airzk
+~~~
+
+The existing `zkvm` binary and its direct subcommands remain available. The `airzk`
+terminal exposes `demo`, `run`, `prove`, `verify`, `air`, and `bench`.
+Its boot profile reflects the actual implementation: Winterfell 0.13.1, the f128
+prime field, an 18-column trace, five transition constraints, 32 FRI queries,
+an 8x blowup factor, and a verifier-owned 95-bit minimum conjectured-security
+policy. Timing and proof-size output are measured from the local execution.
+
+The demo proves and independently verifies a public-input program, then checks
+that tampered result and program claims are rejected. It does not submit an
+attestation transaction. The current Ethereum integration is a trusted off-chain
+attester bridge, not an EVM-native STARK verifier; see
+[the threat model](docs/THREAT_MODEL.md).
+
 ## HTTP proving service
 
 Start the service on loopback:
