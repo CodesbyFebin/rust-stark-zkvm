@@ -1,3 +1,5 @@
+mod tui;
+
 use std::env;
 use std::fs;
 use std::process::ExitCode;
@@ -15,7 +17,20 @@ fn main() -> ExitCode {
         Some("prove") => cmd_prove(&args[2..]),
         Some("verify") => cmd_verify(&args[2..]),
         Some("deploy") => cmd_deploy(&args[2..]),
-        Some("demo") => cmd_demo(),
+        Some("demo") => tui::run_demo(&mut std::io::stdout()),
+        None => {
+            return match tui::boot() {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("terminal error: {error}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("--help") | Some("-h") | Some("help") => {
+            print_usage();
+            return ExitCode::SUCCESS;
+        }
         _ => {
             print_usage();
             return ExitCode::SUCCESS;
